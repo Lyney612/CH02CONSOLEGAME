@@ -2,18 +2,17 @@
 #include <string>
 #include "Snake.h"
 #include "Food.h"
+#include "StateMachine.h" // 引入状态机
+#include "TimeSystem.h" // 引入时间系统
 
-class Game {
+class GameLoop {
 public:
-    Game();
-    ~Game(); // 析构函数：释放内存
+    GameLoop();
+    ~GameLoop(); // 析构函数：释放内存
     void Run(); // 游戏主循环
 
-    // 状态管理接口
-    void TogglePause() { isPaused = !isPaused; }
-    bool IsPaused() const { return isPaused; }
-    void SetGameOver(bool state) { isGameOver = state; }
-    bool IsGameOver() const { return isGameOver; }
+    // 获取状态机的指针，供外部(Input模块)使用
+    StateMachine* GetFSM() { return &fsm; }
 
     int GetScore() const { return score; }
     void AddScore(int s) { score += s; }
@@ -34,9 +33,9 @@ private:
 private:
     Snake* snake;
     Food* food;
-    
-    bool isGameOver;
-    bool isPaused;
+    StateMachine fsm; //` 游戏状态机
+    TimeSystem timeSystem; // 游戏时间系统
+
     int score;
     std::string statusMessage;
     

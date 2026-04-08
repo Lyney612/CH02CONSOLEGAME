@@ -2,6 +2,7 @@
 #include <string>
 #include "Snake.h"
 #include "Food.h"
+#include "StateMachine.h" // 引入状态机
 
 class Renderer {
 public:
@@ -9,6 +10,6 @@ public:
     static void InitConsole();
     
     // 绘制一帧游戏画面
-    static void Draw(int width, int height, const Snake& snake, const Food& food, int score, bool isPaused, const std::string& msg);
-    static void DrawEndScreen(bool isWin); 
+    static void Draw(int width, int height, const Snake& snake, const Food& food, int score, GameState state, const std::string& msg);
+
 };

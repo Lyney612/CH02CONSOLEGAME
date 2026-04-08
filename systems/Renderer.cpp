@@ -13,7 +13,7 @@ void Renderer::InitConsole() {
     SetConsoleMode(hOut, dwMode);
 }
 
-void Renderer::Draw(int width, int height, const Snake& snake, const Food& food, int score, bool isPaused, const std::string& msg) {
+void Renderer::Draw(int width, int height, const Snake& snake, const Food& food, int score, GameState state, const std::string& msg) {
     COORD coord = {0, 0};
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 
@@ -56,22 +56,28 @@ void Renderer::Draw(int width, int height, const Snake& snake, const Food& food,
     buffer += "Score: " + std::to_string(score) + " (GET 100 POINTS TO CLAIM VICTORY)\n";
     buffer += "Controls: [W/A/S/D] Move  [P] Pause  [K] Save  [L] Load  [X] Exit\n";
     
-    if (isPaused) {
+     // 根据不同的状态，显示不同的 UI 横幅
+    if (state == GameState::MENU) {
+        buffer += "\033[96m >>> PRESS [ENTER] TO START OR [L] TO LOAD <<< \033[0m\n";
+    }
+    else if (state == GameState::PAUSED) {
         buffer += "\033[93m >>> GAME PAUSED <<< \033[0m\n";
         if (msg != "") buffer += "\033[96m [" + msg + "] \033[0m\n"; 
+    }
+    else if (state == GameState::GAME_OVER) {
+        if (score >= 100) {
+            buffer += "\033[93m====================================\033[0m\n";
+            buffer += "\033[92m      Congratulations! You Win!     \033[0m\n";
+            buffer += "\033[93m====================================\033[0m\n";
+        } else {
+            buffer += "\033[93m====================================\033[0m\n";
+            buffer += "\033[91m        Game Over! Try Again.       \033[0m\n";
+            buffer += "\033[93m====================================\033[0m\n";
+        }
+        buffer += "\nPress [ENTER] or [X] to exit...\n";
     }
 
     std::cout << buffer; 
 }
 
-void Renderer::DrawEndScreen(bool isWin) {
-    if (isWin) {
-        std::cout << "\033[93m====================================\033[0m\n";
-        std::cout << "\033[92m      Congratulations! You Win!     \033[0m\n";
-        std::cout << "\033[93m====================================\033[0m\n";
-    } else {
-        std::cout << "\033[93m====================================\033[0m\n";
-        std::cout << "\033[91m        Game Over! Try Again.       \033[0m\n";
-        std::cout << "\033[93m====================================\033[0m\n";
-    }
-}
+

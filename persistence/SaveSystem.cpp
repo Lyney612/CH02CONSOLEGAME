@@ -1,9 +1,9 @@
 #include "SaveSystem.h"
-#include "Game.h"
+#include "GameLoop.h"
 #include <fstream>
 #include <sstream>
 
-void SaveSystem::SaveGame(Game* game) {
+void SaveSystem::SaveGame(GameLoop* game) {
     std::ofstream outFile("save.txt");
     if (!outFile.is_open()) return;
 
@@ -22,7 +22,7 @@ void SaveSystem::SaveGame(Game* game) {
     game->SetStatusMessage("Game Saved Successfully!");
 }
 
-void SaveSystem::LoadGame(Game* game) {
+void SaveSystem::LoadGame(GameLoop* game) {
     std::ifstream inFile("save.txt");
     if (!inFile.is_open()) return;
 
@@ -30,8 +30,8 @@ void SaveSystem::LoadGame(Game* game) {
     std::list<Point> newBody;
 
     while (getline(inFile, line)) {
-        if (line.find("score=") == 0) game->SetScore(std::stoi(line.substr(6)));
-        else if (line.find("dir=") == 0) game->GetSnake()->SetDirection((eDirection)std::stoi(line.substr(4)));
+        if (line.find("score=") == 0) game->SetScore(std::stoi(line.substr(6))); // 恢复分数
+        else if (line.find("dir=") == 0) game->GetSnake()->ForceSetDirection((eDirection)std::stoi(line.substr(4))); // 恢复方向
         else if (line.find("head=") == 0) {
             int commaPos = line.find(",");
             game->GetSnake()->SetHead(std::stoi(line.substr(5, commaPos - 5)), std::stoi(line.substr(commaPos + 1)));

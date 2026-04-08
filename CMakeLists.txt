@@ -9,15 +9,27 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-# 1. 告诉 CMake 头文件 (.h) 去哪个文件夹里找
-include_directories(${PROJECT_SOURCE_DIR}/include)
-# 2. 自动收集 src 目录下所有的 .cpp 源文件存入变量 SOURCES 中
-file(GLOB SOURCES "src/*.cpp")
-# 3. 将收集到的所有 .cpp 文件一起编译成可执行文件
-add_executable(CH02CONSOLEGAME ${SOURCES})
+# ==================== 【V2.0 目录支持】 ====================
+# 1. 告诉 CMake 这四个新文件夹里都有头文件
+include_directories(
+    ${PROJECT_SOURCE_DIR}/core
+    ${PROJECT_SOURCE_DIR}/systems
+    ${PROJECT_SOURCE_DIR}/gameplay
+    ${PROJECT_SOURCE_DIR}/persistence
+)
 
-# 原有的单文件编译方式，已被上面更通用的方式替代
-# add_executable(CH02CONSOLEGAME src/main.cpp) 
+# 2. 自动收集根目录以及四个新文件夹下的所有 .cpp 源文件
+file(GLOB SOURCES
+    "*.cpp"
+    "core/*.cpp"
+    "systems/*.cpp"
+    "gameplay/*.cpp"
+    "persistence/*.cpp"
+)
+
+# 3. 编译
+add_executable(CH02CONSOLEGAME ${SOURCES})
+# ==========================================================
 
 # 调试信息
 if(MSVC)

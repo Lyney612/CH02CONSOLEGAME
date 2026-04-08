@@ -3,17 +3,36 @@
 Snake::Snake(int startX, int startY) {
     headX = startX;
     headY = startY;
-    dir = STOP;
+    currentDir = STOP;
+    nextDir = STOP;
+}
+
+// 实现方向对立的判断
+bool Snake::IsOpposite(eDirection d1, eDirection d2) const {
+    if (d1 == LEFT && d2 == RIGHT) return true;
+    if (d1 == RIGHT && d2 == LEFT) return true;
+    if (d1 == UP && d2 == DOWN) return true;
+    if (d1 == DOWN && d2 == UP) return true;
+    return false;
+}
+// 【核心】：过滤不合法的输入
+void Snake::SetNextDirection(eDirection newDir) {
+    // 策略：如果新输入的指令与“蛇当前物理朝向”相反，则忽略。
+    // 如果不相反，则更新 nextDir，保留这帧里最新一次合法的按键。
+    if (!IsOpposite(newDir, currentDir)) {
+        nextDir = newDir;
+    }
 }
 
 void Snake::Move() {
-    if (dir == STOP) return;
+    if (nextDir == STOP) return;
+    currentDir = nextDir; // 只有在 Move() 时才真正更新当前方向，确保一帧内多次输入只算最后一次
 
     // 1. 把当前头的位置压入身体
     body.push_front({headX, headY});
 
     // 2. 更新头的位置
-    switch (dir) {
+    switch (currentDir) {
         case LEFT:  headX--; break;
         case RIGHT: headX++; break;
         case UP:    headY--; break;
